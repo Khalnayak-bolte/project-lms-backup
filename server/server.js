@@ -11,9 +11,7 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Middleware
-const cors = require('cors');
-
+// ✅ CORS Setup – Allow Vercel Frontend
 app.use(cors({
   origin: 'https://lms-frontend-lilac-xi.vercel.app',
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
@@ -22,16 +20,16 @@ app.use(cors({
 
 app.use(express.json());
 
-// Ensure the upload directory exists
+// ✅ Ensure upload directory exists
 const uploadDir = path.join(__dirname, 'uploads/assignments');
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
 
-// Serve static files for uploaded assignments
+// ✅ Serve uploaded assignment files
 app.use('/uploads/assignments', express.static(uploadDir));
 
-// ✅ FIXED: Use the correct env variable for MongoDB
+// ✅ MongoDB Connection
 mongoose.connect(process.env.MONGO_URL, {
   useNewUrlParser: true,
   useUnifiedTopology: true
@@ -39,14 +37,14 @@ mongoose.connect(process.env.MONGO_URL, {
 .then(() => console.log('✅ Connected to MongoDB Atlas'))
 .catch(err => console.error('❌ MongoDB connection error:', err));
 
-// API Routes
+// ✅ API Routes
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/courses', require('./routes/courseRoutes'));
 app.use('/api/notice', require('./routes/noticeRoutes'));
 app.use('/api/assignments', require('./routes/assignmentRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
 
-// Deployment support (for serving React build in production)
+// ✅ Frontend Deployment Support (React)
 const clientBuildPath = path.join(__dirname, '../client/build');
 if (fs.existsSync(clientBuildPath)) {
   app.use(express.static(clientBuildPath));
@@ -59,7 +57,7 @@ if (fs.existsSync(clientBuildPath)) {
   });
 }
 
-// Start server
+// ✅ Start Server
 app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
 });
