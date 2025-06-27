@@ -28,7 +28,7 @@ exports.signup = async (req, res) => {
       name,
       email: email.toLowerCase(),
       password,
-      role: role.toLowerCase(), // ✅ ensures consistent role matching
+      role: role.toLowerCase(),
     });
 
     await user.save();
@@ -38,9 +38,12 @@ exports.signup = async (req, res) => {
     res.status(201).json({
       message: 'Signup successful',
       token,
-      role: user.role,
-      name: user.name,
-      userId: user._id,
+      user: {
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role
+      }
     });
   } catch (error) {
     console.error('Signup error:', error);
@@ -79,9 +82,12 @@ exports.login = async (req, res) => {
     res.status(200).json({
       message: 'Login successful',
       token,
-      role: user.role,
-      name: user.name,
-      userId: user._id,
+      user: {
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role
+      }
     });
   } catch (error) {
     console.error('Login error:', error);
