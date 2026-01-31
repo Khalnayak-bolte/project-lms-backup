@@ -8,11 +8,13 @@ const AddNotice = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    console.log("API Base URL:", process.env.REACT_APP_API_BASE_URL); // 🔍 Debug log
+
     const token = localStorage.getItem('token');
 
     try {
       await axios.post(
-        'http://localhost:5000/api/notice',
+        `${process.env.REACT_APP_API_BASE_URL}/api/notice`,
         { title, content },
         { headers: { Authorization: `Bearer ${token}` } }
       );

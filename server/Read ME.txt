@@ -1,0 +1,2 @@
+database clear krne k liye server folder me ja k 
+node scripts/clearDB.js    <----- run krna

@@ -10,25 +10,30 @@ const Login = () => {
 
   const handleLogin = async (e) => {
     e.preventDefault();
+
+    console.log('Login form submitted');
+    console.log('API URL:', process.env.REACT_APP_API_BASE_URL);
+
     try {
-      const res = await axios.post('http://localhost:5000/api/auth/login', form);
+      const res = await axios.post(`${process.env.REACT_APP_API_BASE_URL}/api/auth/login`, form);
 
       localStorage.setItem('token', res.data.token);
-      localStorage.setItem('role', res.data.role);
-      localStorage.setItem('userId', res.data.userId); // ✅ Added userId for dashboard filtering
+      localStorage.setItem('role', res.data.user.role); // 🔁 Fixed: role is inside user
+      localStorage.setItem('userId', res.data.user._id);
 
       // Redirect based on role
-      if (res.data.role === 'instructor') {
+      const role = res.data.user.role;
+      if (role === 'instructor') {
         window.location.href = '/instructor';
-      } else if (res.data.role === 'student') {
+      } else if (role === 'student') {
         window.location.href = '/student';
-      } else if (res.data.role === 'admin') {
+      } else if (role === 'admin') {
         window.location.href = '/admin';
       } else {
         window.location.href = '/courses';
       }
     } catch (err) {
-      console.error('Login failed:', err);
+      console.error('Login failed:', err.response?.data || err);
       alert('Login failed. Please check credentials.');
     }
   };

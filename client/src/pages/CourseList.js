@@ -3,6 +3,7 @@ import axios from 'axios';
 
 const CourseList = () => {
   const [courses, setCourses] = useState([]);
+  const API = process.env.REACT_APP_API_URL;
 
   useEffect(() => {
     fetchCourses();
@@ -10,7 +11,7 @@ const CourseList = () => {
 
   const fetchCourses = async () => {
     try {
-      const res = await axios.get('http://localhost:5000/api/courses');
+      const res = await axios.get(`${API}/api/courses`);
       setCourses(res.data);
     } catch (error) {
       console.error('Failed to fetch courses:', error);
@@ -39,7 +40,12 @@ const CourseList = () => {
                 <ul>
                   {course.materials.map((file, index) => (
                     <li key={index}>
-                      <a href={file.url} target="_blank" rel="noopener noreferrer" className="link">
+                      <a
+                        href={file.url.startsWith('http') ? file.url : `${API}${file.url}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="link"
+                      >
                         {file.type === 'image' && <span>🖼️ Image</span>}
                         {file.type === 'video' && <span>🎥 Video</span>}
                         {file.type === 'application/pdf' && <span>📄 PDF</span>}

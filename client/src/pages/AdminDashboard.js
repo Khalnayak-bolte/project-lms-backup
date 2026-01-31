@@ -9,13 +9,15 @@ const AdminDashboard = () => {
   const [users, setUsers] = useState([]);
   const token = localStorage.getItem('token');
 
+  const API = process.env.REACT_APP_API_URL;
+
   const fetchData = async () => {
     try {
-      const courseRes = await axios.get('http://localhost:5000/api/courses');
-      const assignmentRes = await axios.get('http://localhost:5000/api/assignments', {
+      const courseRes = await axios.get(`${API}/api/courses`);
+      const assignmentRes = await axios.get(`${API}/api/assignments`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      const userRes = await axios.get('http://localhost:5000/api/admin/users', {
+      const userRes = await axios.get(`${API}/api/admin/users`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -34,7 +36,7 @@ const AdminDashboard = () => {
   const handleDelete = async (type, id) => {
     if (!window.confirm(`Are you sure you want to delete this ${type}?`)) return;
 
-    const url = `http://localhost:5000/api/admin/${type}/${id}`;
+    const url = `${API}/api/admin/${type}/${id}`;
     try {
       await axios.delete(url, {
         headers: { Authorization: `Bearer ${token}` },
@@ -49,7 +51,7 @@ const AdminDashboard = () => {
   const handleClear = async (type) => {
     if (!window.confirm(`Are you sure you want to clear ALL ${type}?`)) return;
 
-    const url = `http://localhost:5000/api/admin/${type}/clear`;
+    const url = `${API}/api/admin/${type}/clear`;
     try {
       await axios.delete(url, {
         headers: { Authorization: `Bearer ${token}` },

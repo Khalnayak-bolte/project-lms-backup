@@ -3,11 +3,12 @@ import axios from 'axios';
 
 const NoticeBoard = () => {
   const [notices, setNotices] = useState([]);
+  const API = process.env.REACT_APP_API_URL;
 
   useEffect(() => {
     const fetchNotices = async () => {
       try {
-        const res = await axios.get('http://localhost:5000/api/notice');
+        const res = await axios.get(`${API}/api/notice`);
         setNotices(res.data);
       } catch (err) {
         console.error('Failed to fetch notices:', err);

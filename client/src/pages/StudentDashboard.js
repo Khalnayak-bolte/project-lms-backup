@@ -12,6 +12,7 @@ const StudentDashboard = () => {
 
   const token = localStorage.getItem('token');
   const userId = localStorage.getItem('userId');
+  const API = process.env.REACT_APP_API_URL;
 
   useEffect(() => {
     fetchCourses();
@@ -21,7 +22,7 @@ const StudentDashboard = () => {
 
   const fetchCourses = async () => {
     try {
-      const res = await axios.get('http://localhost:5000/api/courses');
+      const res = await axios.get(`${API}/api/courses`);
       setCourses(res.data);
     } catch (err) {
       console.error('Error fetching courses:', err);
@@ -30,7 +31,7 @@ const StudentDashboard = () => {
 
   const fetchNotices = async () => {
     try {
-      const res = await axios.get('http://localhost:5000/api/notice');
+      const res = await axios.get(`${API}/api/notice`);
       setNotices(res.data);
     } catch (err) {
       console.error('Error fetching notices:', err);
@@ -39,13 +40,13 @@ const StudentDashboard = () => {
 
   const fetchEnrolledAndAssignments = async () => {
     try {
-      const enrolledRes = await axios.get('http://localhost:5000/api/courses/enrolled', {
+      const enrolledRes = await axios.get(`${API}/api/courses/enrolled`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const enrolledIds = enrolledRes.data.map((course) => course._id);
       setEnrolledCourses(enrolledIds);
 
-      const assignmentRes = await axios.get('http://localhost:5000/api/assignments', {
+      const assignmentRes = await axios.get(`${API}/api/assignments`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -62,7 +63,7 @@ const StudentDashboard = () => {
   const handleEnroll = async (courseId) => {
     try {
       await axios.post(
-        `http://localhost:5000/api/courses/enroll/${courseId}`,
+        `${API}/api/courses/enroll/${courseId}`,
         {},
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -86,7 +87,7 @@ const StudentDashboard = () => {
 
     try {
       await axios.post(
-        `http://localhost:5000/api/assignments/submit/${assignmentId}`,
+        `${API}/api/assignments/submit/${assignmentId}`,
         formData,
         {
           headers: {
@@ -168,7 +169,15 @@ const StudentDashboard = () => {
                       ✅ Submitted at {new Date(submission.submittedAt).toLocaleString()} {submission.late && '(Late)'}
                       <br />
                       <strong>File:</strong>{' '}
-                      <a href={submission.answer} target="_blank" rel="noreferrer">
+                      <a
+                        href={
+                          submission.answer.startsWith('http')
+                            ? submission.answer
+                            : `${API}${submission.answer}`
+                        }
+                        target="_blank"
+                        rel="noreferrer"
+                      >
                         View Submission
                       </a>
                       <br />
